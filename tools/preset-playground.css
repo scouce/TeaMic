@@ -1,0 +1,392 @@
+/* ==========================================================================
+   TeaMic — preset designer
+   Designer-specific layout on top of the shared retro theme (../styles.css).
+   Same window chrome, bevels, buttons, trackbars and green-phosphor scope
+   as the voice studio; only the designer's own pieces live here.
+   ========================================================================== */
+
+/* ── three-pane grid ──────────────────────────────────────────────────── */
+
+.designer-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 218px minmax(0, 1fr) 292px;
+  gap: 6px;
+  padding: 6px;
+}
+
+.designer-left {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 5px;
+  min-height: 0;
+}
+
+.designer-center {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  min-height: 0;
+}
+
+.designer-right {
+  padding: 5px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* ── preset bank: a sunken listbox, like the voice list ───────────────── */
+
+.listbox {
+  flex: 1 1 auto;
+  min-height: 110px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px;
+  background: var(--field);
+  border: 2px solid;
+  border-color: var(--shadow) var(--hi) var(--hi) var(--shadow);
+}
+
+.preset {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 2px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: 11px var(--ui);
+  text-align: left;
+  cursor: pointer;
+}
+.preset:hover { background: var(--bg-alt); }
+.preset[aria-pressed="true"] { background: var(--title); color: var(--hi); }
+.preset:focus-visible { outline: 1px dotted var(--text); outline-offset: -3px; }
+.preset[aria-pressed="true"]:focus-visible { outline-color: var(--hi); }
+
+.preset .idx {
+  font: 10px var(--mono);
+  color: var(--muted);
+  text-align: right;
+}
+.preset[aria-pressed="true"] .idx { color: var(--title-2); }
+.preset .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.preset .tg {
+  font: 9px var(--mono);
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  max-width: 92px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.preset[aria-pressed="true"] .tg { color: var(--title-2); }
+
+/* ── identification: a classic group box ──────────────────────────────── */
+
+.groupbox {
+  flex: none;
+  position: relative;
+  margin-top: 6px;
+  padding: 10px 6px 5px;
+  background: var(--bg);
+  border: 1px solid var(--shadow);
+  box-shadow: inset 0 1px 0 var(--hi);
+}
+.groupbox-title {
+  position: absolute;
+  top: -7px;
+  left: 6px;
+  margin: 0;
+  padding: 0 3px;
+  background: var(--bg);
+  font: 700 10px var(--ui);
+  color: var(--title);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  align-items: center;
+  gap: 5px;
+  padding: 2px 0;
+}
+.entry > span { font-size: 11px; color: var(--text); }
+.entry input {
+  width: 100%;
+  padding: 2px 4px;
+  font: 11px var(--ui);
+  color: var(--text);
+  background: var(--field);
+  border: 1px solid;
+  border-color: var(--shadow) var(--hi) var(--hi) var(--shadow);
+}
+.entry input:focus { outline: none; }
+.entry input:focus-visible { outline: 1px dotted var(--text); outline-offset: 1px; }
+
+/* ── monitor: plate, chain readout, CRT plot ───────────────────────────── */
+
+.plate {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#stageTitle {
+  margin: 0;
+  min-width: 0;
+  font: 700 17px/1.15 var(--ui);
+  color: var(--title);
+  overflow-wrap: break-word;
+}
+.stamp {
+  flex: none;
+  max-width: 160px;
+  padding: 1px 6px;
+  border: 1px solid var(--red);
+  color: var(--red);
+  font: 10px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  transform: rotate(-2deg);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.plate-actions { margin-left: auto; display: flex; gap: 4px; flex: none; }
+
+.chain {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 2px 5px;
+  background: var(--bg-alt);
+  border: 1px solid;
+  border-color: var(--shadow) var(--hi) var(--hi) var(--shadow);
+  font: 10px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.chain .node { padding: 1px 4px; color: var(--muted); }
+.chain .node[data-on="true"] { color: var(--text); font-weight: 700; }
+.chain .node[data-on="true"]::before { content: "▪"; color: var(--red); margin-right: 4px; }
+.chain .arrow { color: var(--shadow); padding: 0 2px; }
+
+/* the plot shares the main app's phosphor scope treatment */
+.viz {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 150px;
+  margin: 0;
+  background: var(--crt);
+  border: 2px solid;
+  border-color: var(--shadow) var(--hi) var(--hi) var(--shadow);
+  box-shadow: inset 0 0 0 1px #000, inset 0 0 22px rgba(60, 240, 60, 0.10);
+  overflow: hidden;
+}
+#spectrum { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.viz-caption {
+  position: absolute;
+  right: 8px;
+  top: 6px;
+  font: 9px var(--mono);
+  color: rgba(60, 240, 60, 0.55);
+  pointer-events: none;
+}
+
+/* ── specification: sunken edit field + buttons ────────────────────────── */
+
+.output { flex: none; display: grid; gap: 4px; }
+.output-head { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+.output-head h3 {
+  margin: 0;
+  font: 700 11px var(--ui);
+  color: var(--title);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.output-head .note { margin: 0; font-size: 10px; font-style: italic; color: var(--muted); }
+.output-head .spacer { flex: 1; }
+.output-actions { display: flex; gap: 4px; flex-wrap: wrap; }
+
+#prompt {
+  margin: 0;
+  min-height: 104px;
+  max-height: 190px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 5px 7px;
+  background: var(--field);
+  color: var(--text);
+  border: 2px solid;
+  border-color: var(--shadow) var(--hi) var(--hi) var(--shadow);
+  font: 11px/1.5 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+#prompt:focus-visible { outline: 1px dotted var(--text); outline-offset: 1px; }
+
+/* button states the designer adds on top of the shared .button */
+.button { min-height: 24px; }
+.button[data-playing="true"] {
+  background: var(--red);
+  border-color: var(--red-dark) var(--hi) var(--hi) var(--red-dark);
+  color: #FFF3F0;
+}
+.button[data-playing="true"] .button-led {
+  background: #FFD9D0;
+  box-shadow: 0 0 4px #FFD9D0;
+  animation: led-blink 0.9s steps(2, end) infinite;
+}
+.button[data-done="true"] {
+  background: var(--title);
+  border-color: var(--dark) var(--hi) var(--hi) var(--dark);
+  color: var(--hi);
+}
+@keyframes led-blink { 50% { opacity: 0.25; } }
+
+/* ── sub-assemblies: module cards like the DSP chain pane ──────────────── */
+
+#modules { display: grid; gap: 4px; align-content: start; }
+
+.module {
+  border: 1px solid;
+  border-color: var(--shadow) var(--hi) var(--hi) var(--shadow);
+  background: var(--bg);
+}
+.module[data-on="true"] { background: #F3F1E6; }
+
+.module-heading { margin: 0; font: inherit; }
+
+.module-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  padding: 3px 5px;
+  border: 0;
+  background: var(--bg-alt);
+  color: var(--text);
+  font: 11px var(--ui);
+  text-align: left;
+  cursor: pointer;
+}
+.module[data-on="true"] .module-head { background: #E7E4D6; }
+.module-head:hover { background: #E2DFD6; }
+.module-head:focus-visible { outline: 1px dotted var(--text); outline-offset: -3px; }
+
+.module-head .step { font: 10px var(--mono); color: var(--muted); }
+.module[data-on="true"] .module-head .step { color: var(--red); }
+.module-head .name {
+  display: block;
+  font-weight: 700;
+  font-size: 11px;
+  color: var(--title);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.module-head .blurb {
+  display: block;
+  font-weight: 400;
+  font-size: 10px;
+  color: var(--muted);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* the switch is a pure visual; the header button is the control */
+.switch {
+  position: relative;
+  flex: none;
+  width: 13px;
+  height: 13px;
+  background: var(--field);
+  border: 1px solid;
+  border-color: var(--shadow) var(--hi) var(--hi) var(--shadow);
+  pointer-events: none;
+}
+.module[data-on="true"] .switch::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  background: var(--red);
+}
+
+.params { display: grid; gap: 1px; padding: 4px 6px 6px; }
+.module[data-on="false"] .params { display: none; }
+
+.param {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 66px;
+  align-items: center;
+  column-gap: 6px;
+  padding-top: 5px;
+}
+.param label {
+  grid-column: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  font: 11px var(--ui);
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.param label .unit {
+  font: 9px var(--mono);
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.param input[type="number"] {
+  grid-column: 2;
+  grid-row: 1;
+  width: 100%;
+  padding: 1px 4px;
+  font: 11px var(--mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--text);
+  background: var(--field);
+  border: 1px solid;
+  border-color: var(--shadow) var(--hi) var(--hi) var(--shadow);
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.param input[type="number"]::-webkit-outer-spin-button,
+.param input[type="number"]::-webkit-inner-spin-button { appearance: none; margin: 0; }
+.param input[type="number"]:focus { outline: none; }
+.param input[type="number"]:focus-visible { outline: 1px dotted var(--text); outline-offset: 1px; }
+
+/* the shared stylesheet already draws the Win95 trackbar; just give it room */
+.param input[type="range"] {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 20px;
+  margin: 1px 0 0;
+}
+
+/* ── narrow: stack the panes, let the page scroll ──────────────────────── */
+
+@media (max-width: 1000px) {
+  .designer-grid { grid-template-columns: minmax(0, 1fr); }
+  .viz { flex: none; height: 240px; }
+  .designer-right { overflow: visible; }
+  .listbox { max-height: 260px; }
+  #prompt { max-height: none; }
+  .plate { flex-wrap: wrap; }
+  .plate-actions { margin-left: 0; width: 100%; }
+}

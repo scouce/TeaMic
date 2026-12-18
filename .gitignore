@@ -1,0 +1,17 @@
+# helpers / QA locales
+node_modules/
+.qa/
+*.png
+!assets/*.png
+
+# salidas intermedias de Cmajor
+*.wav
+!assets/**/*.wav
+*.dSYM/
+*.log
+.DS_Store
+Thumbs.db
+
+# editores
+.vscode/
+.idea/

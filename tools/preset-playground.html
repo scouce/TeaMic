@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TeaMic — Preset Designer</title>
+<meta name="description" content="TeaMic preset designer: plot the harmonic envelope, tune every parameter of the five Faust modules, audition the result and copy the specification. Same retro desktop as the voice studio." />
+<meta name="theme-color" content="#008080" />
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="../styles.css" />
+<link rel="stylesheet" href="./preset-playground.css" />
+</head>
+<body>
+
+<a class="skip-link" href="#main-content">Skip to the designer</a>
+
+<h1 class="visually-hidden">TeaMic — preset designer</h1>
+
+<div class="desktop">
+  <div class="app-window">
+
+    <div class="titlebar">
+      <img src="../assets/mark.svg" alt="" class="titlebar-icon" width="16" height="16" />
+      <span class="titlebar-text" translate="no">TeaMic — Preset Designer</span>
+      <span class="titlebar-buttons" aria-hidden="true">
+        <span class="win-btn">_</span>
+        <span class="win-btn">□</span>
+        <span class="win-btn">×</span>
+      </span>
+    </div>
+
+    <div class="menubar">
+      <span class="menu-item is-decorative" aria-hidden="true">File</span>
+      <span class="menu-item is-decorative" aria-hidden="true">Edit</span>
+      <span class="menu-item is-decorative" aria-hidden="true">View</span>
+      <a class="menu-item menu-link" href="../index.html"
+         title="Back to the voice studio">← Voice studio</a>
+      <span class="menubar-spacer"></span>
+      <span class="status-box status-mono">20 parameters</span>
+      <span class="status-box status-mono">48 kHz</span>
+    </div>
+
+    <main class="designer-grid" id="main-content">
+
+      <aside class="pane controls" aria-labelledby="presets-title">
+        <div class="pane-head">
+          <h2 class="pane-title" id="presets-title">Presets</h2>
+          <span class="pane-count">10 on file</span>
+        </div>
+        <div class="pane-body designer-left">
+          <div class="listbox" id="presets" role="group" aria-label="Preset bank"></div>
+          <section class="groupbox" aria-labelledby="ident-title">
+            <h3 class="groupbox-title" id="ident-title">Identification</h3>
+            <label class="entry"><span>Name</span><input type="text" id="name" name="preset-name" value="Custom voice" autocomplete="off" spellcheck="false" /></label>
+            <label class="entry"><span>Tag</span><input type="text" id="tag" name="preset-tag" value="custom" autocomplete="off" spellcheck="false" /></label>
+          </section>
+        </div>
+      </aside>
+
+      <section class="pane stage" aria-labelledby="monitor-title">
+        <div class="pane-head">
+          <h2 class="pane-title" id="monitor-title">Monitor</h2>
+          <span class="pane-count" translate="no">Faust / WASM</span>
+        </div>
+        <div class="pane-body designer-center">
+
+          <div class="plate">
+            <h2 id="stageTitle">Custom voice</h2>
+            <span class="stamp" id="stageTag">custom</span>
+            <div class="plate-actions">
+              <button class="button" id="reset" type="button">Reset</button>
+              <button class="button" id="audition" type="button" aria-pressed="false">
+                <span class="button-led" aria-hidden="true"></span><span id="auditionLabel">Audition</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="chain" id="chain" aria-label="Chain order"></div>
+
+          <figure class="viz">
+            <canvas id="spectrum" role="img" aria-label="Plotted harmonic envelope of the current preset, 60 Hz to 14 kHz"></canvas>
+            <span class="viz-caption" aria-hidden="true">harmonic envelope · 60 Hz – 14 kHz</span>
+          </figure>
+
+          <div class="output">
+            <div class="output-head">
+              <h3>Specification</h3>
+              <p class="note">only departures from neutral are listed</p>
+              <span class="spacer"></span>
+              <div class="output-actions">
+                <button class="button" id="copyPrompt" type="button">Copy prompt</button>
+                <button class="button" id="copyJson" type="button">Copy JSON</button>
+                <button class="button" id="copyLink" type="button">Copy link</button>
+              </div>
+            </div>
+            <pre id="prompt" tabindex="0"></pre>
+            <p id="copyStatus" class="visually-hidden" aria-live="polite"></p>
+          </div>
+
+        </div>
+      </section>
+
+      <aside class="pane" aria-labelledby="modules-title">
+        <div class="pane-head">
+          <h2 class="pane-title" id="modules-title">Sub-assemblies</h2>
+          <span class="pane-count">signal order</span>
+        </div>
+        <div class="pane-body designer-right">
+          <div id="modules"></div>
+        </div>
+      </aside>
+
+    </main>
+
+    <div class="statusbar">
+      <span class="statusbar-cell">48.0 kHz</span>
+      <span class="statusbar-cell statusbar-grow">
+        The plot is a model of the chain, not the audio itself · the whole sheet lives in the URL hash
+      </span>
+      <span class="statusbar-cell"><a href="https://faust.grame.fr" target="_blank" rel="noopener" translate="no">Faust</a></span>
+    </div>
+
+  </div>
+</div>
+
+<script type="module" src="./preset-playground.js"></script>
+</body>
+</html>

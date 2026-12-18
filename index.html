@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TeaMic — Voice Studio</title>
+<meta name="description" content="TeaMic: change your voice in the browser. Real-time DSP engine written in Faust, no plugins, no install. Includes test audio — LibriSpeech voices and live public radio — so you can try it without a microphone." />
+<meta name="theme-color" content="#008080" />
+<meta property="og:title" content="TeaMic — voice studio" />
+<meta property="og:description" content="Change your voice in the browser. Real-time DSP on WebAssembly, with sample voices to try without a microphone." />
+<meta property="og:type" content="website" />
+<link rel="icon" href="./assets/mark.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+
+<a class="skip-link" href="#main-content">Skip to the monitor</a>
+
+<h1 class="visually-hidden">TeaMic — voice studio</h1>
+
+<div class="desktop">
+  <div class="app-window">
+
+    <div class="titlebar">
+      <img src="./assets/mark.svg" alt="" class="titlebar-icon" width="16" height="16" />
+      <span class="titlebar-text" translate="no">TeaMic — Voice Studio</span>
+      <span class="titlebar-buttons" aria-hidden="true">
+        <span class="win-btn">_</span>
+        <span class="win-btn">□</span>
+        <span class="win-btn">×</span>
+      </span>
+    </div>
+
+    <div class="menubar">
+      <span class="menu-item is-decorative" aria-hidden="true">File</span>
+      <span class="menu-item is-decorative" aria-hidden="true">Edit</span>
+      <span class="menu-item is-decorative" aria-hidden="true">View</span>
+      <a class="menu-item menu-link" href="./tools/preset-playground.html" id="designer-link"
+         title="Design your own voice: plot the harmonic envelope, tune every parameter, copy the spec">Preset designer →</a>
+      <button type="button" class="menu-item" id="help-btn" aria-expanded="false" aria-controls="help-panel">Help</button>
+      <span class="menubar-spacer"></span>
+      <span class="status-box" id="state-pill" data-state="idle">
+        <span class="pill-dot" aria-hidden="true"></span>
+        <span class="pill-text">stopped</span>
+      </span>
+      <span class="status-box status-mono" id="latency-pill" title="Browser input plus output latency">— ms</span>
+    </div>
+
+    <section class="help-panel" id="help-panel" hidden>
+      <div class="help-inner">
+        <h2>How TeaMic works</h2>
+        <p>
+          TeaMic processes audio live inside the browser. Everything passes through five DSP modules
+          written in <span translate="no">Faust</span> and compiled to
+          <span translate="no">WebAssembly</span>: no audio leaves your computer, no server, no install.
+        </p>
+        <p class="help-warning">
+          <strong>Use headphones.</strong> If you listen on speakers, the microphone picks up the
+          processed sound again and you get feedback.
+        </p>
+        <p>
+          No microphone? Pick a source in <strong>Test audio</strong> and press <strong>Play</strong>:
+          a LibriSpeech voice, a test signal or a live public radio station (RNE, TSF Jazz, France
+          Inter, FIP). Everything runs through the same chain, so every effect can be tried and
+          recorded. You can also drop your own audio file anywhere on this window.
+        </p>
+        <p>
+          Latency depends on the browser and the device; it is usually 15–40&nbsp;ms.
+          <span translate="no">Chrome</span> and <span translate="no">Edge</span> tend to be the
+          lowest.
+        </p>
+        <p>
+          Browsers cannot expose a virtual microphone to the operating system. To use the voice in
+          <span translate="no">Discord</span>, <span translate="no">OBS</span>,
+          <span translate="no">Zoom</span> or a game, record with <strong>Record</strong> and load the
+          resulting <span translate="no">WAV</span>, or route the audio with a system tool.
+        </p>
+        <p>
+          Want a voice that is not in the list? Open the
+          <a href="./tools/preset-playground.html">Preset designer</a> from the menu bar: choose a
+          preset as a starting point, move any of the 19 parameters, watch the harmonic envelope
+          change, audition it, then copy the specification back to your assistant.
+        </p>
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <button class="button button-red" id="power-btn" type="button" data-on="false">
+        <span class="button-led" aria-hidden="true"></span>
+        <span class="primary-btn-label">START</span>
+      </button>
+      <span class="toolbar-sep" aria-hidden="true"></span>
+      <label class="toolbar-field" for="device-select">
+        <span>Input</span>
+        <select id="device-select" name="audio-input" autocomplete="off" aria-label="Audio input">
+          <option value="none">No microphone — test audio only</option>
+          <option value="">System default microphone</option>
+        </select>
+      </label>
+      <button class="button" id="refresh-devices" type="button">Refresh</button>
+      <span class="toolbar-sep" aria-hidden="true"></span>
+      <span class="toolbar-note" id="input-note">Microphone or test clip feeds the chain</span>
+    </div>
+
+    <main class="studio" id="main-content">
+      <!-- ── voices ────────────────────────────────────────────────────── -->
+      <nav class="pane pane-rack" aria-labelledby="pane-voices">
+        <div class="pane-head">
+          <h2 class="pane-title" id="pane-voices">Voices</h2>
+          <span class="pane-count" id="preset-count">10</span>
+        </div>
+        <div class="pane-body">
+          <ul class="preset-list" id="preset-list" role="listbox" aria-label="Voice presets"></ul>
+        </div>
+        <div class="pane-foot">
+          <p class="rack-hint">keys <kbd>1</kbd>–<kbd>0</kbd> · <kbd>↑</kbd><kbd>↓</kbd> browse · <kbd>space</kbd> start/stop</p>
+        </div>
+      </nav>
+
+      <!-- ── monitor ───────────────────────────────────────────────────── -->
+      <section class="pane pane-stage" aria-labelledby="pane-monitor">
+        <div class="pane-head">
+          <h2 class="pane-title" id="pane-monitor">Monitor</h2>
+          <span class="pane-count" id="chain-readout">5 steps</span>
+        </div>
+        <div class="pane-body stage-body">
+          <div class="readout">
+            <span class="readout-label" aria-hidden="true">active voice</span>
+            <h3 class="stage-title" id="active-preset">Direct</h3>
+            <p class="stage-desc" id="active-desc">No processing. Your voice as it is.</p>
+          </div>
+
+          <div class="scope-wrap">
+            <canvas id="scope" class="scope" aria-hidden="true"></canvas>
+            <div class="scope-grid" aria-hidden="true"></div>
+            <span class="scope-tag" aria-hidden="true">CH1</span>
+          </div>
+
+          <div class="meters">
+            <div class="meter-block">
+              <span class="meter-label" id="in-meter-label">in</span>
+              <div class="meter" id="in-meter-track" role="meter"
+                   aria-labelledby="in-meter-label"
+                   aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div class="meter-fill" id="in-meter"></div>
+              </div>
+            </div>
+            <div class="meter-block">
+              <span class="meter-label" id="out-meter-label">out</span>
+              <div class="meter" id="out-meter-track" role="meter"
+                   aria-labelledby="out-meter-label"
+                   aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div class="meter-fill meter-out" id="out-meter"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- test audio: lets the app be evaluated with no microphone -->
+          <section class="demo-panel" aria-labelledby="demo-heading">
+            <div class="demo-head">
+              <h4 class="demo-heading" id="demo-heading">Test audio</h4>
+              <span class="demo-state" id="demo-state" role="status" aria-live="polite">stopped</span>
+              <span class="demo-progress" id="demo-progress" aria-hidden="true"></span>
+            </div>
+            <div class="demo-controls">
+              <label class="demo-field" for="demo-clip">
+                <span>Source</span>
+                <select id="demo-clip" name="demo-clip" autocomplete="off">
+                  <optgroup label="Spoken voices" id="voices-group">
+                    <option value="voice">Spoken voice — Wikipedia, 6 s</option>
+                  </optgroup>
+                  <optgroup label="Test signals">
+                    <option value="vowels">Vowels A-E-I-O-U — 5 s</option>
+                    <option value="sweep">Sine sweep 100 Hz → 8 kHz</option>
+                    <option value="noise">Pink noise</option>
+                  </optgroup>
+                  <optgroup label="Live radio — public streams" id="radio-group"></optgroup>
+                  <option value="upload">Your own file…</option>
+                </select>
+              </label>
+              <button class="button" id="demo-play" type="button">PLAY</button>
+              <button class="button" id="demo-stop" type="button" disabled>STOP</button>
+              <label class="check-field">
+                <input type="checkbox" id="demo-loop" checked />
+                <span>Loop</span>
+              </label>
+              <input type="file" id="demo-file" accept="audio/*" class="visually-hidden" />
+              <button class="button" id="demo-browse" type="button">Load file…</button>
+            </div>
+            <p class="demo-note" id="demo-note">
+              Spoken Wikipedia extract, <span translate="no">CC BY-SA 4.0</span>, via Wikimedia
+              Commons. LibriSpeech voices are <span translate="no">CC BY 4.0</span>; radio stations
+              are the broadcasters' own public streams. Drop an audio file here to test with your
+              own sound.
+            </p>
+          </section>
+
+          <div class="transport">
+            <div class="knob-unit">
+              <div class="knob" id="intensity-knob" role="slider" tabindex="0"
+                   aria-label="Effect intensity" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"
+                   aria-orientation="vertical">
+                <svg viewBox="0 0 120 120" class="knob-svg" aria-hidden="true">
+                  <g class="knob-dial">
+                    <circle class="knob-track" cx="60" cy="60" r="50" />
+                    <circle class="knob-arc" id="knob-arc" cx="60" cy="60" r="50" />
+                  </g>
+                  <line class="knob-pointer" id="knob-pointer" x1="60" y1="60" x2="60" y2="26" />
+                </svg>
+                <span class="knob-value" id="knob-value">100</span>
+              </div>
+              <span class="knob-caption" aria-hidden="true">intensity</span>
+            </div>
+
+            <label class="volume-field">
+              <span>monitor</span>
+              <input type="range" id="monitor-volume" name="monitor-volume" autocomplete="off"
+                     min="0" max="100" value="72"
+                     aria-label="Monitor volume" />
+              <output id="monitor-value" for="monitor-volume">72</output>
+            </label>
+            <div class="record-row">
+              <button class="button button-red" id="record-btn" type="button" aria-pressed="false">
+                <span class="record-dot" aria-hidden="true"></span>
+                <span id="record-label">RECORD</span>
+              </button>
+              <button class="button" id="download-btn" type="button" disabled>Download <span translate="no">WAV</span></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── modules ───────────────────────────────────────────────────── -->
+      <aside class="pane pane-modules" aria-labelledby="pane-chain">
+        <div class="pane-head">
+          <h2 class="pane-title" id="pane-chain">DSP chain</h2>
+        </div>
+        <div class="pane-body">
+          <div id="module-stack" class="module-stack"></div>
+        </div>
+        <div class="pane-foot">
+          <span class="modules-loaded" id="modules-loaded" role="status" aria-live="polite">no modules loaded</span>
+        </div>
+      </aside>
+    </main>
+
+    <div class="statusbar">
+      <span class="statusbar-cell" id="rate-readout">—</span>
+      <span class="statusbar-cell statusbar-grow">
+        Audio is processed on your device. Nothing is sent to any server.
+      </span>
+      <span class="statusbar-cell"><a href="https://faust.grame.fr" target="_blank" rel="noopener" translate="no">Faust</a></span>
+    </div>
+
+  </div>
+</div>
+
+<div class="drop-veil" id="drop-veil" aria-hidden="true">Drop an audio file to test it</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>
